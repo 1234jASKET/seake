@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}La boutique SEAKE{% endblock %}
+
+{% block content %}
+<section class="page-hero compact">
+    <h1>La boutique SEAKE</h1>
+    <p>Des imprim&eacute;s pour faire conna&icirc;tre votre commerce ou annoncer votre &eacute;v&eacute;nement.</p>
+</section>
+
+<section class="contact-layout">
+    <div>
+        <h2>Cartes d'affaires</h2>
+        <p>Des cartes &agrave; l'image de votre entreprise pour laisser vos coordonn&eacute;es &agrave; vos clients.</p>
+        <p><a class="button secondary dark" href="?produit=cartes#devis" aria-label="Demander un devis pour des cartes d'affaires">Demander un devis</a></p>
+
+        <h2>D&eacute;pliants et prospectus</h2>
+        <p>Des imprim&eacute;s pour pr&eacute;senter vos services, votre menu ou votre prochaine promotion.</p>
+        <p><a class="button secondary dark" href="?produit=depliants#devis" aria-label="Demander un devis pour des d&eacute;pliants">Demander un devis</a></p>
+
+        <h2>Affiches</h2>
+        <p>Des affiches pour annoncer une ouverture, une activit&eacute; ou une offre sp&eacute;ciale.</p>
+        <p><a class="button secondary dark" href="?produit=affiches#devis" aria-label="Demander un devis pour des affiches">Demander un devis</a></p>
+
+        <h2>&Eacute;tiquettes et autocollants</h2>
+        <p>Personnalisez vos pots, vos sacs et vos bo&icirc;tes-cadeaux avec votre logo ou votre message.</p>
+        <p><a class="button secondary dark" href="?produit=etiquettes#devis" aria-label="Demander un devis pour des &eacute;tiquettes">Demander un devis</a></p>
+    </div>
+
+    <form id="devis" class="contact-form purchase-form" method="post" action="{% url 'boutique' %}#devis" aria-labelledby="devis-titre">
+        <h2 id="devis-titre">Demander un devis</h2>
+        <p>Sans paiement ni engagement. Le prix et le d&eacute;lai seront confirm&eacute;s par courriel.</p>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form.hidden_fields %}
+            {{ field }}
+            {{ field.errors }}
+        {% endfor %}
+        {% for field in form.visible_fields %}
+            <div>
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button class="button primary" type="submit">Envoyer la demande</button>
+    </form>
+</section>
+{% endblock %}

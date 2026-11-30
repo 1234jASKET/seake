@@ -10,6 +10,7 @@ class RequestThrottleMiddleware:
 
     public_post_prefixes = (
         "/abonnement/",
+        "/boutique/",
         "/articles/",
         "/publicite/demande/",
         "/question-du-jour/",

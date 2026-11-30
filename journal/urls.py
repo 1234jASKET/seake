@@ -19,6 +19,7 @@ urlpatterns = [
     path("categories/", views.categories, name="categories"),
     path("categories/<slug:slug>/", views.categorie, name="categorie"),
     path("contact/", views.contact, name="contact"),
+    path("boutique/", views.boutique, name="boutique"),
     path("a-propos/", views.a_propos, name="a_propos"),
     path("impression/", views.impression, name="impression"),
     path("publicite/", views.publicite, name="publicite"),

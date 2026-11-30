@@ -3,6 +3,7 @@ from django import forms
 from .models import (
     Abonne,
     Commentaire,
+    DemandeDevis,
     DemandePublicite,
     ReponseSondageElection,
 )
@@ -38,6 +39,22 @@ class QuestionDuJourForm(forms.Form):
     def __init__(self, question, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["choix"].choices = question.choix_disponibles()
+
+
+class DemandeDevisForm(SpamProtectedFormMixin, forms.ModelForm):
+    quantite = forms.IntegerField(label="Quantit\u00e9", min_value=1, max_value=2147483647)
+
+    class Meta:
+        model = DemandeDevis
+        fields = ["nom", "courriel", "produit", "quantite", "date_souhaitee", "description"]
+        labels = {
+            "date_souhaitee": "Date souhait\u00e9e (facultative)",
+            "description": "Description de la demande (facultative)",
+        }
+        widgets = {
+            "date_souhaitee": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 4}),
+        }
 
 
 class DemandePubliciteForm(SpamProtectedFormMixin, forms.ModelForm):

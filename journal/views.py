@@ -7,12 +7,14 @@ from django.utils import timezone
 from .forms import (
     AbonneForm,
     CommentaireForm,
+    DemandeDevisForm,
     DemandePubliciteForm,
     QuestionDuJourForm,
 )
 from .models import (
     Article,
     Categorie,
+    DemandeDevis,
     DemandePublicite,
     EchantillonCouleur,
     EnBref,
@@ -367,6 +369,20 @@ def categorie(request, slug):
 
 def contact(request):
     return render(request, "contact.html")
+
+
+def boutique(request):
+    if request.method == "POST":
+        form = DemandeDevisForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Votre demande de devis a bien \u00e9t\u00e9 re\u00e7ue.")
+            return redirect("boutique")
+    else:
+        produit = request.GET.get("produit")
+        initial = {"produit": produit} if produit in DemandeDevis.Produit.values else {}
+        form = DemandeDevisForm(initial=initial)
+    return render(request, "boutique.html", {"form": form})
 
 
 def a_propos(request):

@@ -8,6 +8,7 @@ from .models import (
     Categorie,
     Commentaire,
     CorrectionFormule,
+    DemandeDevis,
     DemandePublicite,
     EchantillonCouleur,
     EnBref,
@@ -19,6 +20,14 @@ from .models import (
     ReponseQuestionDuJour,
     ReponseSondageElection,
 )
+
+
+@admin.register(DemandeDevis)
+class DemandeDevisAdmin(admin.ModelAdmin):
+    list_display = ("nom", "produit", "quantite", "date_souhaitee", "date_creation")
+    list_filter = ("produit",)
+    search_fields = ("nom", "courriel")
+    readonly_fields = ("date_creation",)
 
 
 class ArticleAdminForm(forms.ModelForm):

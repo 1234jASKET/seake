@@ -764,6 +764,30 @@ class CorrectionFormule(models.Model):
         return "Fail"
 
 
+class DemandeDevis(models.Model):
+    class Produit(models.TextChoices):
+        CARTES = "cartes", "Cartes d'affaires"
+        DEPLIANTS = "depliants", "D\u00e9pliants et prospectus"
+        AFFICHES = "affiches", "Affiches"
+        ETIQUETTES = "etiquettes", "\u00c9tiquettes et autocollants"
+
+    nom = models.CharField(max_length=120)
+    courriel = models.EmailField()
+    produit = models.CharField(max_length=12, choices=Produit.choices)
+    quantite = models.PositiveIntegerField()
+    date_souhaitee = models.DateField(blank=True, null=True)
+    description = models.TextField(max_length=2000, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date_creation"]
+        verbose_name = "demande de devis"
+        verbose_name_plural = "demandes de devis"
+
+    def __str__(self):
+        return f"{self.nom} : {self.get_produit_display()}"
+
+
 class Commentaire(models.Model):
     article = models.ForeignKey(
         Article,
