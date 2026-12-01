@@ -767,6 +767,7 @@ class CorrectionFormule(models.Model):
 class DemandeDevis(models.Model):
     class Produit(models.TextChoices):
         CARTES = "cartes", "Cartes d'affaires"
+        REMERCIEMENT = "merci", "Cartes de remerciement"
         DEPLIANTS = "depliants", "D\u00e9pliants et prospectus"
         AFFICHES = "affiches", "Affiches"
         ETIQUETTES = "etiquettes", "\u00c9tiquettes et autocollants"

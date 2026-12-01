@@ -1,3 +1,18 @@
+.seake-bundle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(100% - 2rem, 74rem);
+    margin: 2rem auto 0;
+    padding: 1rem 0;
+    border-block: 1px solid #c8d3d7;
+}
+.seake-bundle h2 { font-size: 1.25rem; margin: 0 0 .4rem; }
+.seake-bundle ul { margin: 0; padding-inline-start: 1.15rem; }
+.seake-bundle button { white-space: normal; }
+
 .seake-shop {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);

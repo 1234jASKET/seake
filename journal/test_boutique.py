@@ -26,6 +26,25 @@ class BoutiqueTests(TestCase):
         self.assertEqual(form["produit"].value(), "etiquettes")
         self.assertEqual([field.name for field in form.visible_fields()], list(self.demande))
 
+    def test_bundle_adds_models_without_overwriting_existing_quantities(self):
+        self.assertContains(self.client.get(self.url), "Demander un devis pour cet ensemble")
+        for code, quantite in (("carte-classique", 75), ("affiche", 2)):
+            self.client.post(self.url, {"action": "ajouter", "modele": code, "quantite": quantite})
+        for _ in range(2):
+            self.assertRedirects(
+                self.client.post(self.url, {"action": "ajouter_petit_commerce"}),
+                self.url + "#panier",
+            )
+        self.assertEqual(self.client.session["boutique_panier"], {
+            "carte-classique": 75, "feuille-ronde": 10, "carte-merci-commerce": 50, "affiche": 2,
+        })
+        self.assertFalse(DemandeDevis.objects.exists())
+        self.assertRedirects(
+            self.client.post(self.url, {**self.demande, "action": "devis_panier"}),
+            self.url,
+        )
+        self.assertEqual(DemandeDevis.objects.get(produit="merci").quantite, 50)
+
     def test_valid_request_is_saved_and_only_visible_in_admin(self):
         response = self.client.post(self.url, self.demande, follow=True)
         self.assertRedirects(response, self.url)

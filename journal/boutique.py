@@ -12,6 +12,7 @@ CATALOGUE = {
     "atelier-monogramme": (Produit.ETIQUETTES, "\u00c9tiquette perfor\u00e9e Monogramme"),
     "carte-classique": (Produit.CARTES, "Carte classique"),
     "carte-contraste": (Produit.CARTES, "Carte contrast\u00e9e"),
+    "carte-merci-commerce": (Produit.REMERCIEMENT, "Carte Merci pour votre achat"),
     "depliant-double": (Produit.DEPLIANTS, "D\u00e9pliant deux volets"),
     "depliant-triple": (Produit.DEPLIANTS, "D\u00e9pliant trois volets"),
     "mariage-faire-part": (Produit.MARIAGE, "Faire-part de mariage"),
@@ -24,6 +25,12 @@ CATALOGUE = {
     "sac-toile": (Produit.SACS, "Sac en toile avec logo ou texte"),
     "affiche": (Produit.AFFICHES, "Affiche personnalis\u00e9e"),
     "sur-mesure": (Produit.SUR_MESURE, "Projet sur mesure"),
+}
+
+ENSEMBLE_PETIT_COMMERCE = {
+    "carte-classique": 50,
+    "feuille-ronde": 10,
+    "carte-merci-commerce": 50,
 }
 
 COLLECTIONS = (

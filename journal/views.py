@@ -8,7 +8,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .boutique import CATALOGUE, collections, ligne_panier
+from .boutique import CATALOGUE, ENSEMBLE_PETIT_COMMERCE, collections, ligne_panier
 from .forms import (
     AbonneForm,
     CommentaireForm,
@@ -380,6 +380,12 @@ def contact(request):
 def boutique(request):
     panier = request.session.get("boutique_panier", {})
     action = request.POST.get("action")
+    if action == "ajouter_petit_commerce":
+        for code, quantite in ENSEMBLE_PETIT_COMMERCE.items():
+            panier.setdefault(code, quantite)
+        request.session["boutique_panier"] = panier
+        return redirect(f"{request.path}#panier")
+
     if action in {"ajouter", "modifier", "retirer"}:
         code = request.POST.get("modele")
         if code not in CATALOGUE or (action != "ajouter" and code not in panier):
@@ -439,6 +445,9 @@ def boutique(request):
         "collections": collections(),
         "lignes": lignes,
         "devis_panier": devis_panier,
+        "ensemble_petit_commerce": [
+            ligne_panier(code, quantite) for code, quantite in ENSEMBLE_PETIT_COMMERCE.items()
+        ],
     })
 
 

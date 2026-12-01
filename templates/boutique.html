@@ -11,6 +11,21 @@
     <a class="button secondary dark" href="#panier">Panier de devis ({{ lignes|length }})</a>
 </section>
 
+<section class="seake-bundle" aria-labelledby="petit-commerce-titre">
+    <div>
+        <h2 id="petit-commerce-titre">Ensemble Petit commerce</h2>
+        <ul>
+            {% for article in ensemble_petit_commerce %}
+            <li>{{ article.quantite }} &times; {{ article.modele }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <form method="post" action="{% url 'boutique' %}#panier">
+        {% csrf_token %}
+        <button class="button primary" name="action" value="ajouter_petit_commerce">Demander un devis pour cet ensemble</button>
+    </form>
+</section>
+
 <section class="seake-shop" aria-label="Mod&egrave;les d'impression">
     <div class="seake-catalogue">
         {% for collection in collections %}
