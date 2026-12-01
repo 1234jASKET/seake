@@ -770,10 +770,17 @@ class DemandeDevis(models.Model):
         DEPLIANTS = "depliants", "D\u00e9pliants et prospectus"
         AFFICHES = "affiches", "Affiches"
         ETIQUETTES = "etiquettes", "\u00c9tiquettes et autocollants"
+        MARIAGE = "mariage", "Papeterie de mariage"
+        CHANDAILS = "chandails", "Chandails personnalis\u00e9s"
+        BOUGIES = "bougies", "Bougies personnalis\u00e9es"
+        SACS = "sacs", "Sacs personnalis\u00e9s"
+        SUR_MESURE = "sur_mesure", "Impression sur mesure"
 
     nom = models.CharField(max_length=120)
     courriel = models.EmailField()
     produit = models.CharField(max_length=12, choices=Produit.choices)
+    modele = models.CharField(max_length=80, blank=True)
+    reference_panier = models.UUIDField(null=True, blank=True, editable=False, db_index=True)
     quantite = models.PositiveIntegerField()
     date_souhaitee = models.DateField(blank=True, null=True)
     description = models.TextField(max_length=2000, blank=True)

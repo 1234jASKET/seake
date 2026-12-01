@@ -44,3 +44,102 @@ class BoutiqueTests(TestCase):
                 response = self.client.post(self.url, {**self.demande, **invalid})
                 self.assertEqual(response.status_code, 200)
                 self.assertFalse(DemandeDevis.objects.exists())
+
+    def test_cart_updates_and_saves_one_grouped_request(self):
+        for code in ("etiquette-ronde", "carte-classique", "depliant-double"):
+            self.assertRedirects(
+                self.client.post(self.url, {"action": "ajouter", "modele": code}),
+                self.url + "#panier",
+            )
+        self.client.post(self.url, {"action": "retirer", "modele": "depliant-double"})
+        self.client.post(self.url, {
+            "action": "modifier", "modele": "etiquette-ronde", "quantite": 50,
+        })
+        self.client.post(self.url, {"action": "ajouter", "modele": "etiquette-ronde"})
+        self.assertContains(self.client.get(self.url), "Panier de devis (2)")
+        self.assertFalse(DemandeDevis.objects.exists())
+
+        self.assertRedirects(
+            self.client.post(self.url, {**self.demande, "action": "devis_panier"}),
+            self.url,
+        )
+        items = {item.produit: item for item in DemandeDevis.objects.all()}
+        self.assertEqual(set(items), {"etiquettes", "cartes"})
+        self.assertEqual(items["etiquettes"].quantite, 50)
+        self.assertEqual(items["etiquettes"].modele, "Logo rond en rouleau")
+        self.assertIsNotNone(items["cartes"].reference_panier)
+        self.assertEqual(items["cartes"].reference_panier, items["etiquettes"].reference_panier)
+        self.assertNotIn("boutique_panier", self.client.session)
+
+    def test_cart_rejects_unknown_models_invalid_quantity_and_empty_checkout(self):
+        self.assertEqual(
+            self.client.post(self.url, {"action": "ajouter", "modele": "inconnu"}).status_code,
+            400,
+        )
+        self.client.post(self.url, {"action": "ajouter", "modele": "affiche", "quantite": "0"})
+        response = self.client.post(self.url, {**self.demande, "action": "devis_panier"})
+        self.assertContains(response, "Votre panier est vide.")
+        self.assertFalse(DemandeDevis.objects.exists())
+
+    def test_illustrated_models_are_selectable(self):
+        response = self.client.get(self.url)
+        for filename in ("boutique-rouleaux", "boutique-atelier", "boutique-papeterie"):
+            self.assertContains(response, filename)
+        self.assertContains(response, 'value="atelier-inspection"')
+        self.client.post(self.url, {"action": "ajouter", "modele": "atelier-inspection"})
+        self.assertContains(self.client.get(self.url), "Panier de devis (1)")
+
+    def test_wedding_items_keep_separate_quantities(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "boutique-mariage")
+        for code in ("faire-part", "reponse", "merci", "menu", "marque-place"):
+            self.assertContains(response, f'value="mariage-{code}"')
+
+        for code, quantite in (("mariage-faire-part", 60), ("mariage-menu", 8)):
+            self.client.post(self.url, {"action": "ajouter", "modele": code, "quantite": quantite})
+        self.assertRedirects(
+            self.client.post(self.url, {**self.demande, "action": "devis_panier"}),
+            self.url,
+        )
+        items = DemandeDevis.objects.filter(produit=DemandeDevis.Produit.MARIAGE)
+        self.assertEqual(dict(items.values_list("modele", "quantite")), {
+            "Faire-part de mariage": 60, "Menu de table": 8,
+        })
+        self.assertEqual(items.values("reference_panier").order_by().distinct().count(), 1)
+
+    def test_sheets_and_personalized_gifts_share_one_request(self):
+        for code in ("feuille-ronde", "chandail-imprime", "bougie-etiquette", "sac-toile"):
+            self.client.post(self.url, {"action": "ajouter", "modele": code, "quantite": 10})
+        response = self.client.get(self.url)
+        self.assertContains(response, "boutique-feuilles")
+        self.assertContains(response, "boutique-cadeaux")
+        self.assertContains(response, "(feuilles)")
+        self.assertRedirects(
+            self.client.post(self.url, {**self.demande, "action": "devis_panier"}),
+            self.url,
+        )
+        items = DemandeDevis.objects.all()
+        self.assertEqual(set(items.values_list("produit", flat=True)), {
+            "etiquettes", "chandails", "bougies", "sacs",
+        })
+        self.assertEqual(items.values("reference_panier").order_by().distinct().count(), 1)
+
+        reference = items.first().reference_panier
+        DemandeDevis.objects.create(
+            nom="Autre client", courriel="autre@example.com", produit="cartes", quantite=5,
+        )
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        admin_url = reverse("admin:journal_demandedevis_changelist")
+        self.assertContains(self.client.get(admin_url), f"reference_panier__exact={reference}")
+        response = self.client.get(admin_url, {"reference_panier__exact": reference})
+        self.assertContains(response, "Bougie en pot avec")
+        self.assertNotContains(response, "Autre client")
+        self.assertEqual(response.context["cl"].result_count, 4)
+
+    def test_custom_cart_item_requires_description(self):
+        self.client.post(self.url, {"action": "ajouter", "modele": "sur-mesure"})
+        response = self.client.post(
+            self.url, {**self.demande, "action": "devis_panier", "description": ""},
+        )
+        self.assertContains(response, "D\u00e9crivez votre projet sur mesure.")
+        self.assertFalse(DemandeDevis.objects.exists())

@@ -1,14 +1,20 @@
+from uuid import uuid4
+
+from django import forms
 from django.contrib import messages
 from django.conf import settings
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from .boutique import CATALOGUE, collections, ligne_panier
 from .forms import (
     AbonneForm,
     CommentaireForm,
     DemandeDevisForm,
     DemandePubliciteForm,
+    DevisPanierForm,
     QuestionDuJourForm,
 )
 from .models import (
@@ -372,7 +378,53 @@ def contact(request):
 
 
 def boutique(request):
-    if request.method == "POST":
+    panier = request.session.get("boutique_panier", {})
+    action = request.POST.get("action")
+    if action in {"ajouter", "modifier", "retirer"}:
+        code = request.POST.get("modele")
+        if code not in CATALOGUE or (action != "ajouter" and code not in panier):
+            return HttpResponse(status=400)
+        if action == "retirer":
+            del panier[code]
+        else:
+            try:
+                quantite = forms.IntegerField(min_value=1, max_value=2147483647).clean(
+                    request.POST.get("quantite", "1")
+                )
+            except forms.ValidationError:
+                messages.error(request, "Saisissez une quantit\u00e9 enti\u00e8re et positive.")
+                return redirect(f"{request.path}#panier")
+            if action == "ajouter":
+                panier.setdefault(code, quantite)
+            else:
+                panier[code] = quantite
+        request.session["boutique_panier"] = panier
+        return redirect(f"{request.path}#panier")
+
+    lignes = [ligne_panier(code, quantite) for code, quantite in panier.items() if code in CATALOGUE]
+    devis_panier = DevisPanierForm(request.POST if action == "devis_panier" else None)
+    if action == "devis_panier":
+        form = DemandeDevisForm()
+        if devis_panier.is_valid():
+            if not lignes:
+                devis_panier.add_error(None, "Votre panier est vide.")
+            elif panier.get("sur-mesure") and not devis_panier.cleaned_data["description"]:
+                devis_panier.add_error("description", "D\u00e9crivez votre projet sur mesure.")
+            else:
+                champs = {name: devis_panier.cleaned_data[name] for name in devis_panier.Meta.fields}
+                reference = uuid4()
+                with transaction.atomic():
+                    DemandeDevis.objects.bulk_create([
+                        DemandeDevis(
+                            **champs, produit=ligne["produit"], modele=ligne["modele"],
+                            quantite=ligne["quantite"], reference_panier=reference,
+                        )
+                        for ligne in lignes
+                    ])
+                request.session.pop("boutique_panier", None)
+                messages.success(request, "Votre demande de devis a bien \u00e9t\u00e9 re\u00e7ue.")
+                return redirect("boutique")
+    elif request.method == "POST":
         form = DemandeDevisForm(request.POST)
         if form.is_valid():
             form.save()
@@ -382,7 +434,12 @@ def boutique(request):
         produit = request.GET.get("produit")
         initial = {"produit": produit} if produit in DemandeDevis.Produit.values else {}
         form = DemandeDevisForm(initial=initial)
-    return render(request, "boutique.html", {"form": form})
+    return render(request, "boutique.html", {
+        "form": form,
+        "collections": collections(),
+        "lignes": lignes,
+        "devis_panier": devis_panier,
+    })
 
 
 def a_propos(request):

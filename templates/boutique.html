@@ -1,49 +1,84 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}La boutique SEAKE{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/boutique.css' %}">{% endblock %}
 
 {% block content %}
 <section class="page-hero compact">
     <h1>La boutique SEAKE</h1>
-    <p>Des imprim&eacute;s pour faire conna&icirc;tre votre commerce ou annoncer votre &eacute;v&eacute;nement.</p>
+    <p>Imprim&eacute;s personnalis&eacute;s pour votre commerce et vos &eacute;v&eacute;nements.</p>
+    <a class="button secondary dark" href="#panier">Panier de devis ({{ lignes|length }})</a>
 </section>
 
-<section class="contact-layout">
-    <div>
-        <h2>Cartes d'affaires</h2>
-        <p>Des cartes &agrave; l'image de votre entreprise pour laisser vos coordonn&eacute;es &agrave; vos clients.</p>
-        <p><a class="button secondary dark" href="?produit=cartes#devis" aria-label="Demander un devis pour des cartes d'affaires">Demander un devis</a></p>
-
-        <h2>D&eacute;pliants et prospectus</h2>
-        <p>Des imprim&eacute;s pour pr&eacute;senter vos services, votre menu ou votre prochaine promotion.</p>
-        <p><a class="button secondary dark" href="?produit=depliants#devis" aria-label="Demander un devis pour des d&eacute;pliants">Demander un devis</a></p>
-
-        <h2>Affiches</h2>
-        <p>Des affiches pour annoncer une ouverture, une activit&eacute; ou une offre sp&eacute;ciale.</p>
-        <p><a class="button secondary dark" href="?produit=affiches#devis" aria-label="Demander un devis pour des affiches">Demander un devis</a></p>
-
-        <h2>&Eacute;tiquettes et autocollants</h2>
-        <p>Personnalisez vos pots, vos sacs et vos bo&icirc;tes-cadeaux avec votre logo ou votre message.</p>
-        <p><a class="button secondary dark" href="?produit=etiquettes#devis" aria-label="Demander un devis pour des &eacute;tiquettes">Demander un devis</a></p>
+<section class="seake-shop" aria-label="Mod&egrave;les d'impression">
+    <div class="seake-catalogue">
+        {% for collection in collections %}
+        <article class="seake-product">
+            {% if collection.image %}
+            <a class="seake-visual" href="{% static collection.image %}">
+                <img src="{% static collection.image %}" alt="{{ collection.alt }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+            </a>
+            {% endif %}
+            <div class="seake-product-info">
+                <h2>{{ collection.titre }}</h2>
+                <p>{{ collection.description }}</p>
+                <form method="post" action="{% url 'boutique' %}#panier">
+                    {% csrf_token %}
+                    <label for="modele-{{ collection.code }}">Mod&egrave;le</label>
+                    <select id="modele-{{ collection.code }}" name="modele">
+                        {% for modele in collection.modeles %}
+                        <option value="{{ modele.code }}">{{ modele.modele }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="button secondary dark" name="action" value="ajouter">Ajouter au panier</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
     </div>
 
-    <form id="devis" class="contact-form purchase-form" method="post" action="{% url 'boutique' %}#devis" aria-labelledby="devis-titre">
-        <h2 id="devis-titre">Demander un devis</h2>
-        <p>Sans paiement ni engagement. Le prix et le d&eacute;lai seront confirm&eacute;s par courriel.</p>
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {% for field in form.hidden_fields %}
-            {{ field }}
-            {{ field.errors }}
-        {% endfor %}
-        {% for field in form.visible_fields %}
-            <div>
-                {{ field.label_tag }}
-                {{ field }}
-                {{ field.errors }}
+    <aside id="panier" aria-labelledby="panier-titre">
+        <h2 id="panier-titre">Panier de devis</h2>
+        <p>Sans paiement ni engagement. Nous confirmerons le format, le prix et le d&eacute;lai par courriel.</p>
+        {% for ligne in lignes %}
+        <form class="seake-line" method="post" action="{% url 'boutique' %}#panier">
+            {% csrf_token %}
+            <input type="hidden" name="modele" value="{{ ligne.code }}">
+            <strong>{{ ligne.modele }}</strong>
+            <label for="quantite-{{ ligne.code }}">Quantit&eacute;{% if ligne.unite %} ({{ ligne.unite }}){% endif %}</label>
+            <input id="quantite-{{ ligne.code }}" type="number" name="quantite" value="{{ ligne.quantite }}" min="1" max="2147483647" required>
+            <div class="seake-line-actions">
+                <button class="button secondary dark" name="action" value="modifier">Modifier</button>
+                <button class="button secondary dark" name="action" value="retirer" formnovalidate>Retirer</button>
             </div>
+        </form>
+        {% empty %}
+        <p>Votre panier est vide.</p>
         {% endfor %}
-        <button class="button primary" type="submit">Envoyer la demande</button>
-    </form>
+        {% if lignes or devis_panier.errors %}
+        <form class="contact-form purchase-form seake-checkout" method="post" action="{% url 'boutique' %}#panier">
+            {% csrf_token %}
+            {{ devis_panier.non_field_errors }}
+            {% for field in devis_panier.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+            {% for field in devis_panier.visible_fields %}
+            <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            {% endfor %}
+            <button class="button primary" name="action" value="devis_panier">Envoyer la demande de devis</button>
+        </form>
+        {% endif %}
+        <details id="devis"{% if form.errors or form.initial.produit %} open{% endif %}>
+            <summary>Demande sans mod&egrave;le</summary>
+            <form class="contact-form purchase-form seake-checkout" method="post" action="{% url 'boutique' %}#devis">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+                {% for field in form.visible_fields %}
+                <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                {% endfor %}
+                <button class="button primary" type="submit">Envoyer la demande</button>
+            </form>
+        </details>
+    </aside>
 </section>
 {% endblock %}

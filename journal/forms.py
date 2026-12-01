@@ -57,6 +57,15 @@ class DemandeDevisForm(SpamProtectedFormMixin, forms.ModelForm):
         }
 
 
+class DevisPanierForm(DemandeDevisForm):
+    class Meta(DemandeDevisForm.Meta):
+        fields = ["nom", "courriel", "date_souhaitee", "description"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields.pop("quantite")
+
+
 class DemandePubliciteForm(SpamProtectedFormMixin, forms.ModelForm):
     class Meta:
         model = DemandePublicite

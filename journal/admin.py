@@ -1,5 +1,8 @@
+from urllib.parse import urlencode
+
 from django.contrib import admin
 from django import forms
+from django.urls import reverse
 from django.utils.html import format_html
 
 from .models import (
@@ -24,10 +27,20 @@ from .models import (
 
 @admin.register(DemandeDevis)
 class DemandeDevisAdmin(admin.ModelAdmin):
-    list_display = ("nom", "produit", "quantite", "date_souhaitee", "date_creation")
+    list_display = (
+        "nom", "produit", "modele", "quantite", "panier", "date_souhaitee", "date_creation",
+    )
     list_filter = ("produit",)
     search_fields = ("nom", "courriel")
-    readonly_fields = ("date_creation",)
+    readonly_fields = ("date_creation", "reference_panier")
+
+    @admin.display(description="Panier", empty_value="Demande simple")
+    def panier(self, demande):
+        if not demande.reference_panier:
+            return None
+        url = reverse("admin:journal_demandedevis_changelist")
+        filtre = urlencode({"reference_panier__exact": demande.reference_panier})
+        return format_html('<a href="{}?{}">Voir le panier</a>', url, filtre)
 
 
 class ArticleAdminForm(forms.ModelForm):
