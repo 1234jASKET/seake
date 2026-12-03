@@ -31,7 +31,8 @@ class DemandeDevisAdmin(admin.ModelAdmin):
         "nom", "produit", "modele", "quantite", "panier", "date_souhaitee", "date_creation",
     )
     list_filter = ("produit",)
-    search_fields = ("nom", "courriel")
+    search_fields = ("nom", "courriel", "modele", "description")
+    search_help_text = "Nom, courriel, mod\u00e8le ou r\u00e9f\u00e9rence couleur (ex. 126)."
     readonly_fields = ("date_creation", "reference_panier")
 
     @admin.display(description="Panier", empty_value="Demande simple")

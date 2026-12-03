@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .boutique import CATALOGUE, ENSEMBLE_PETIT_COMMERCE, collections, ligne_panier
+from .nuancier import FAMILLES, rechercher_teintes
 from .forms import (
     AbonneForm,
     CommentaireForm,
@@ -518,6 +519,33 @@ def color_control(request):
 
 def color_control_courses(request):
     return render(request, "color_control_courses.html")
+
+
+def color_control_swatches(request):
+    selection = request.GET.get("famille", "jaunes")
+    if selection not in FAMILLES:
+        selection = "jaunes"
+    recherche = request.GET.get("q", "").strip()[:80]
+    _, teintes = FAMILLES[selection]
+    planches = [
+        (cle, f"{numero:02d}", palette[0][0], palette[-1][0])
+        for numero, (cle, (_, palette)) in enumerate(FAMILLES.items(), start=1)
+    ]
+    numero = next(numero for cle, numero, _, _ in planches if cle == selection)
+    titre = f"Planche {numero}"
+    if recherche:
+        titre, teintes = "R\u00e9sultats de recherche", rechercher_teintes(recherche)
+    return render(request, "color_control_swatches.html", {
+        "planches": planches,
+        "selection": selection if not recherche else "",
+        "recherche": recherche,
+        "titre": titre,
+        "teintes": teintes,
+    })
+
+
+def color_control_pantone(request):
+    return render(request, "color_control_pantone.html")
 
 
 def color_control_studio(request):

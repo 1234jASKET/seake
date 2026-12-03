@@ -1,0 +1,50 @@
+.seake-swatches { max-width: 72rem; margin-inline: auto; }
+.seake-swatches h1 { margin: .7rem 0 1.25rem; }
+.seake-swatches h2 { margin: 1.25rem 0 .85rem; font-size: 1.35rem; }
+.swatch-lookup { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .9rem; }
+.swatch-lookup label { flex-basis: 100%; }
+.swatch-lookup input { width: min(100%, 16rem); min-height: 2.6rem; padding: .45rem; }
+.swatch-tabs { display: flex; flex-wrap: wrap; gap: .25rem .7rem; border-bottom: 1px solid #b7c5cc; }
+.swatch-tabs a { display: inline-block; padding: .65rem .55rem; border-bottom: 3px solid transparent; }
+.swatch-tabs a[aria-current="page"] { border-color: currentColor; font-weight: 700; }
+.swatch-fan {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid #b7c5cc;
+}
+.swatch-fan li {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    color: #17252c;
+    border-bottom: 1px solid #b7c5cc;
+}
+.swatch-fan li + li .swatch-caption { border-inline-start: 1px solid #d8e0e4; }
+.swatch-fill { background-color: var(--ink); aspect-ratio: 1 / 1.05; }
+.swatch-caption { display: grid; gap: .25rem; padding: .75rem; position: relative; }
+.swatch-caption strong { overflow-wrap: anywhere; }
+.swatch-caption span, .swatch-caption label { font-size: .82rem; }
+.swatch-caption label { margin-top: .35rem; }
+.swatch-caption input {
+    width: min(100%, 9ch);
+    min-width: 0;
+    color: inherit;
+    background: #f4f6f7;
+    border: 1px solid #b7c5cc;
+    border-radius: 4px;
+    font: .9rem monospace;
+    padding: .25rem;
+}
+.swatch-notice { max-width: 65ch; margin-top: 1.2rem; }
+.pantone-index { max-width: 42rem; margin: .65rem 0 1.5rem; padding: 0; list-style: none; }
+.pantone-index li, .pantone-variants dt { padding: .65rem 0; border-top: 1px solid #b7c5cc; }
+.pantone-variants dd { margin: -.2rem 0 .65rem; }
+@media (max-width: 44rem) {
+    .swatch-fan { grid-template-columns: minmax(0, 1fr); }
+    .swatch-fan li + li .swatch-caption { border-inline-start: 0; }
+    .swatch-fill { aspect-ratio: 3 / 1; }
+}

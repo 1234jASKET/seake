@@ -7,6 +7,29 @@ from .models import DemandeDevis
 
 
 class BoutiqueTests(TestCase):
+    def test_color_samples_from_swatch_book_to_quote(self):
+        self.assertContains(
+            self.client.get(reverse("color_control_swatches")),
+            f'href="{self.url}#echantillons-couleur"',
+        )
+        self.assertContains(self.client.get(self.url), 'id="echantillons-couleur"')
+        for code in ("couleur-epreuve", "couleur-peinture", "couleur-conseil"):
+            self.client.post(self.url, {"action": "ajouter", "modele": code})
+        self.assertContains(self.client.get(self.url), "Panier de devis (3)")
+        self.assertRedirects(self.client.post(
+            self.url, {**self.demande, "action": "devis_panier", "description": "SEAKE-126."},
+        ), self.url)
+        self.assertEqual(DemandeDevis.objects.filter(
+            produit=DemandeDevis.Produit.ECHANTILLONS, description="SEAKE-126.",
+        ).count(), 3)
+        DemandeDevis.objects.create(**self.demande)
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        admin_url = reverse("admin:journal_demandedevis_changelist")
+        for filtre in ({"q": "SEAKE-126"}, {"produit__exact": "echantillons"}):
+            response = self.client.get(admin_url, filtre)
+            self.assertContains(response, "Voir le panier", count=3)
+            self.assertEqual(response.context["cl"].result_count, 3)
+
     def setUp(self):
         cache.clear()
         self.url = reverse("boutique")

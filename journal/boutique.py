@@ -25,6 +25,9 @@ CATALOGUE = {
     "sac-toile": (Produit.SACS, "Sac en toile avec logo ou texte"),
     "affiche": (Produit.AFFICHES, "Affiche personnalis\u00e9e"),
     "sur-mesure": (Produit.SUR_MESURE, "Projet sur mesure"),
+    "couleur-epreuve": (Produit.ECHANTILLONS, "\u00c9preuve couleur pour premier tirage"),
+    "couleur-peinture": (Produit.ECHANTILLONS, "\u00c9chantillons de peinture"),
+    "couleur-conseil": (Produit.ECHANTILLONS, "Conseil pour choisir une peinture"),
 }
 
 ENSEMBLE_PETIT_COMMERCE = {
@@ -34,6 +37,13 @@ ENSEMBLE_PETIT_COMMERCE = {
 }
 
 COLLECTIONS = (
+    (
+        "echantillons-couleur", "Biblioth\u00e8que de couleurs et \u00e9chantillons",
+        "img/boutique-echantillons.jpg",
+        "\u00c9preuve imprim\u00e9e et plaquettes d'essai de peinture.",
+        "Pour un premier tirage ou une pi\u00e8ce \u00e0 repeindre : choisissez une \u00e9preuve, des \u00e9chantillons ou un conseil.",
+        ("couleur-epreuve", "couleur-peinture", "couleur-conseil"),
+    ),
     (
         "feuilles", "\u00c9tiquettes en feuilles 8\u00bd \u00d7 11 po", "img/boutique-feuilles.jpg",
         "Deux feuilles format lettre d'autocollants ronds et rectangulaires.",

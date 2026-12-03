@@ -775,6 +775,7 @@ class DemandeDevis(models.Model):
         CHANDAILS = "chandails", "Chandails personnalis\u00e9s"
         BOUGIES = "bougies", "Bougies personnalis\u00e9es"
         SACS = "sacs", "Sacs personnalis\u00e9s"
+        ECHANTILLONS = "echantillons", "\u00c9chantillons et conseils couleur"
         SUR_MESURE = "sur_mesure", "Impression sur mesure"
 
     nom = models.CharField(max_length=120)

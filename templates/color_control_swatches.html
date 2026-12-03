@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Nuancier SEAKE | Couleurs pour vos projets d'impression{% endblock %}
+{% block extra_head %}
+<meta name="description" content="Explorez 100 teintes originales dans le nuancier SEAKE, de SEAKE-101 &agrave; SEAKE-200.">
+<link rel="stylesheet" href="{% static 'css/nuancier.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="section seake-swatches">
+    <a href="{% url 'color_control' %}">Retour &agrave; Couleur</a>
+    <h1>Nuancier SEAKE</h1>
+    <form class="swatch-lookup" method="get" action="{% url 'color_control_swatches' %}" role="search">
+        <label for="recherche-seake">Rechercher parmi les 100 teintes</label>
+        <input id="recherche-seake" type="search" name="q" value="{{ recherche }}" maxlength="80" placeholder="SEAKE-101">
+        <button class="button primary" type="submit">Rechercher</button>
+    </form>
+    <nav class="swatch-tabs" aria-label="Planches du Nuancier SEAKE">
+        {% for cle, numero, debut, fin in planches %}
+        <a href="?famille={{ cle }}" aria-label="Planche {{ numero }}, SEAKE-{{ debut }} &agrave; SEAKE-{{ fin }}"{% if cle == selection %} aria-current="page"{% endif %}>{{ numero }}</a>
+        {% endfor %}
+    </nav>
+    <h2>{{ titre }}</h2>
+    {% if teintes %}
+    <ul class="swatch-fan">
+        {% for numero, nom, hex in teintes %}
+        <li>
+            <div class="swatch-fill" style="--ink: {{ hex }}" aria-hidden="true"></div>
+            <div class="swatch-caption">
+                <strong>SEAKE-{{ numero }}</strong>
+                <label for="hex-{{ numero }}" aria-label="HEX de SEAKE-{{ numero }}">HEX</label>
+                <input id="hex-{{ numero }}" value="{{ hex }}" readonly spellcheck="false">
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Aucune teinte ne correspond &agrave; cette recherche.</p>
+    <p><a href="{% url 'color_control_swatches' %}">Retour aux planches</a></p>
+    {% endif %}
+    <p class="swatch-notice">Teintes originales pour l'&eacute;cran, sans &eacute;quivalence Pantone ni recette d'encre. Pour valider une couleur d'impression, demandez une &eacute;preuve sur le support final.</p>
+    <p><a href="{% url 'color_control_pantone' %}">Consulter l'index des r&eacute;f&eacute;rences Pantone</a></p>
+    <p><a class="button primary" href="{% url 'boutique' %}#echantillons-couleur">Demander un &eacute;chantillon ou un conseil</a></p>
+</div>
+{% endblock %}

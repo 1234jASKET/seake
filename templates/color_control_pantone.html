@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Biblioth&egrave;que de r&eacute;f&eacute;rences Pantone | SEAKE{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/nuancier.css' %}">{% endblock %}
+
+{% block content %}
+<div class="section seake-swatches">
+    <a href="{% url 'color_control' %}">Retour &agrave; Couleur</a>
+    <h1>Biblioth&egrave;que de r&eacute;f&eacute;rences Pantone</h1>
+    <p>Index ind&eacute;pendant de fiches officielles Pantone pour les arts graphiques.</p>
+    <nav class="swatch-tabs" aria-label="R&eacute;f&eacute;rences Pantone">
+        <a href="#pantone-jaunes">S&eacute;rie des jaunes</a>
+        <a href="#pantone-286">S&eacute;rie 286</a>
+        <a href="https://www.pantone.com/na/en-us/color-finder">Chercher un autre code chez Pantone</a>
+    </nav>
+
+    <h2 id="pantone-jaunes">S&eacute;rie des jaunes</h2>
+    <p>Tons directs du nuancier sur papier couch&eacute;.</p>
+    <ul class="pantone-index">
+        <li><a href="https://www.pantone.com/eu/en/color-finder/101-C">PANTONE 101 C</a></li>
+        <li><a href="https://www.pantone.com/color-finder/102-c">PANTONE 102 C</a></li>
+        <li><a href="https://www.pantone.com/na/en-us/color-finder/103-c">PANTONE 103 C</a></li>
+        <li><a href="https://www.pantone.com/na/en-us/color-finder/104-c">PANTONE 104 C</a></li>
+    </ul>
+
+    <h2 id="pantone-286">S&eacute;rie 286</h2>
+    <dl class="pantone-index pantone-variants">
+        <dt><a href="https://www.pantone.com/color-finder/286-c">PANTONE 286 C</a></dt>
+        <dd>Ton direct, papier couch&eacute;.</dd>
+        <dt><a href="https://www.pantone.com/color-finder/286-u">PANTONE 286 U</a></dt>
+        <dd>Ton direct, papier non couch&eacute;.</dd>
+        <dt><a href="https://www.pantone.com/na/en-us/color-finder/286-cp">PANTONE 286 CP</a></dt>
+        <dd>Approximation en quadrichromie (CMJN), papier couch&eacute;.</dd>
+    </dl>
+
+    <p class="swatch-notice">Les couleurs &agrave; l'&eacute;cran sont indicatives. Pour approuver un tirage, r&eacute;f&eacute;rez-vous au nuancier physique et &agrave; une &eacute;preuve sur le support final.</p>
+    <p><a href="{% url 'color_control_courses' %}#bases-pms">Comprendre les codes C, U et CP</a></p>
+    <p><a href="{% url 'color_control_swatches' %}">Teintes originales du Nuancier SEAKE</a></p>
+    <p><a class="button primary" href="{% url 'boutique' %}#echantillons-couleur">Demander une &eacute;preuve couleur</a></p>
+</div>
+{% endblock %}

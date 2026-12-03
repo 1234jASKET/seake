@@ -10,6 +10,9 @@
     <p>Un parcours en huit leçons pour comprendre les encres, les supports et les contrôles utilisés en impression.</p>
     <div class="hero-actions">
         <a class="button primary" href="#programme">Commencer la leçon 1</a>
+        <a class="button secondary dark" href="#bases-impression">Bases de l'impression</a>
+        <a class="button secondary dark" href="{% url 'color_control_swatches' %}">Nuancier SEAKE</a>
+        <a class="button secondary dark" href="{% url 'color_control_pantone' %}">Biblioth&egrave;que Pantone</a>
         <a class="button secondary dark" href="{% url 'color_control' %}">Retour à Couleur</a>
     </div>
 </section>
@@ -22,6 +25,8 @@
     </div>
     <img src="{% static 'img/professeur-seake.png' %}" alt="Professeur SEAKE présente le programme de chimie de la couleur">
 </section>
+
+{% include "color_control_print_basics.html" %}
 
 <section class="section muted" id="programme">
     <div class="section-heading">

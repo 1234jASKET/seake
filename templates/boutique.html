@@ -29,7 +29,7 @@
 <section class="seake-shop" aria-label="Mod&egrave;les d'impression">
     <div class="seake-catalogue">
         {% for collection in collections %}
-        <article class="seake-product">
+        <article class="seake-product" id="{{ collection.code }}">
             {% if collection.image %}
             <a class="seake-visual" href="{% static collection.image %}">
                 <img src="{% static collection.image %}" alt="{{ collection.alt }}" {% if not forloop.first %}loading="lazy"{% endif %}>
@@ -38,6 +38,10 @@
             <div class="seake-product-info">
                 <h2>{{ collection.titre }}</h2>
                 <p>{{ collection.description }}</p>
+                {% if collection.code == "echantillons-couleur" %}
+                <p><a href="{% url 'color_control_swatches' %}">Parcourir le Nuancier SEAKE</a></p>
+                <p><strong>Imprimerie :</strong> indiquez le support, le proc&eacute;d&eacute; et la teinte vis&eacute;e. <strong>Maison :</strong> indiquez la pi&egrave;ce, son &eacute;clairage et la finition souhait&eacute;e. Une r&eacute;f&eacute;rence SEAKE ou Pantone peut aider &agrave; d&eacute;crire la couleur, sans garantir une correspondance en peinture.</p>
+                {% endif %}
                 <form method="post" action="{% url 'boutique' %}#panier">
                     {% csrf_token %}
                     <label for="modele-{{ collection.code }}">Mod&egrave;le</label>
