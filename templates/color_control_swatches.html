@@ -3,8 +3,8 @@
 
 {% block title %}Nuancier SEAKE | Couleurs pour vos projets d'impression{% endblock %}
 {% block extra_head %}
-<meta name="description" content="Explorez 100 teintes originales dans le nuancier SEAKE, de SEAKE-101 &agrave; SEAKE-200.">
-<link rel="stylesheet" href="{% static 'css/nuancier.css' %}">
+<meta name="description" content="Explorez {{ nombre_teintes }} teintes originales dans le nuancier SEAKE, de SEAKE-{{ premier_code }} &agrave; SEAKE-{{ dernier_code }}.">
+<link rel="stylesheet" href="{% static 'css/nuancier.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -12,7 +12,7 @@
     <a href="{% url 'color_control' %}">Retour &agrave; Couleur</a>
     <h1>Nuancier SEAKE</h1>
     <form class="swatch-lookup" method="get" action="{% url 'color_control_swatches' %}" role="search">
-        <label for="recherche-seake">Rechercher parmi les 100 teintes</label>
+        <label for="recherche-seake">Rechercher parmi les {{ nombre_teintes }} teintes</label>
         <input id="recherche-seake" type="search" name="q" value="{{ recherche }}" maxlength="80" placeholder="SEAKE-101">
         <button class="button primary" type="submit">Rechercher</button>
     </form>
@@ -21,25 +21,47 @@
         <a href="?famille={{ cle }}" aria-label="Planche {{ numero }}, SEAKE-{{ debut }} &agrave; SEAKE-{{ fin }}"{% if cle == selection %} aria-current="page"{% endif %}>{{ numero }}</a>
         {% endfor %}
     </nav>
-    <h2>{{ titre }}</h2>
+    <div class="swatch-page-heading{% if not recherche %} swatch-page-heading--book{% endif %}">
+        <h2>{{ titre }}</h2>
+        {% if not recherche %}
+        <nav class="swatch-turn" aria-label="Tourner les planches">
+            {% if precedente %}
+            <a href="?famille={{ precedente.0 }}" rel="prev" aria-label="Planche pr&eacute;c&eacute;dente" title="Planche pr&eacute;c&eacute;dente">&larr;</a>
+            {% endif %}
+            {% if suivante %}
+            <a href="?famille={{ suivante.0 }}" rel="next" aria-label="Planche suivante" title="Planche suivante">&rarr;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
     {% if teintes %}
-    <ul class="swatch-fan">
+    {% if not recherche %}
+    <div class="swatch-book">
+        {% with premier=teintes|first dernier=teintes|last %}
+        <div class="swatch-book-masthead">
+            <strong>SEAKE</strong>
+            <span>{{ premier.0 }} &agrave; {{ dernier.0 }}</span>
+        </div>
+        {% endwith %}
+    {% endif %}
+    <ul class="swatch-fan{% if not recherche %} swatch-fan--book{% endif %}" aria-label="{{ titre }}">
         {% for numero, nom, hex in teintes %}
         <li>
             <div class="swatch-fill" style="--ink: {{ hex }}" aria-hidden="true"></div>
             <div class="swatch-caption">
                 <strong>SEAKE-{{ numero }}</strong>
-                <label for="hex-{{ numero }}" aria-label="HEX de SEAKE-{{ numero }}">HEX</label>
-                <input id="hex-{{ numero }}" value="{{ hex }}" readonly spellcheck="false">
             </div>
         </li>
         {% endfor %}
     </ul>
+    {% if not recherche %}
+    </div>
+    {% endif %}
     {% else %}
     <p>Aucune teinte ne correspond &agrave; cette recherche.</p>
     <p><a href="{% url 'color_control_swatches' %}">Retour aux planches</a></p>
     {% endif %}
-    <p class="swatch-notice">Teintes originales pour l'&eacute;cran, sans &eacute;quivalence Pantone ni recette d'encre. Pour valider une couleur d'impression, demandez une &eacute;preuve sur le support final.</p>
+    <p class="swatch-notice">Aper&ccedil;u &agrave; l'&eacute;cran : les teintes peuvent varier &agrave; l'impression. Les r&eacute;f&eacute;rences SEAKE ne sont ni des &eacute;quivalences Pantone ni des recettes d'encre. Pour valider une teinte imprim&eacute;e, demandez une &eacute;preuve sur le papier ou le support final.</p>
     <p><a href="{% url 'color_control_pantone' %}">Consulter l'index des r&eacute;f&eacute;rences Pantone</a></p>
     <p><a class="button primary" href="{% url 'boutique' %}#echantillons-couleur">Demander un &eacute;chantillon ou un conseil</a></p>
 </div>

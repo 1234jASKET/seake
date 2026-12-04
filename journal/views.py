@@ -531,8 +531,8 @@ def color_control_swatches(request):
         (cle, f"{numero:02d}", palette[0][0], palette[-1][0])
         for numero, (cle, (_, palette)) in enumerate(FAMILLES.items(), start=1)
     ]
-    numero = next(numero for cle, numero, _, _ in planches if cle == selection)
-    titre = f"Planche {numero}"
+    index = list(FAMILLES).index(selection)
+    titre = f"Planche {planches[index][1]}"
     if recherche:
         titre, teintes = "R\u00e9sultats de recherche", rechercher_teintes(recherche)
     return render(request, "color_control_swatches.html", {
@@ -541,6 +541,11 @@ def color_control_swatches(request):
         "recherche": recherche,
         "titre": titre,
         "teintes": teintes,
+        "nombre_teintes": sum(len(palette) for _, palette in FAMILLES.values()),
+        "premier_code": planches[0][2],
+        "dernier_code": planches[-1][3],
+        "precedente": planches[index - 1] if index > 0 else None,
+        "suivante": planches[index + 1] if index + 1 < len(planches) else None,
     })
 
 
