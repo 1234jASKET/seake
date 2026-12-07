@@ -1,9 +1,16 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
+const navMore = document.querySelector("[data-nav-more]");
 
-if (menuToggle && navLinks) {
-    menuToggle.addEventListener("click", () => {
-        navLinks.classList.toggle("is-open");
+if (navMore) {
+    document.addEventListener("click", (event) => {
+        if (!navMore.contains(event.target)) {
+            navMore.open = false;
+        }
+    });
+    navMore.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && navMore.open) {
+            navMore.open = false;
+            navMore.querySelector("summary").focus();
+        }
     });
 }
 

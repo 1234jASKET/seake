@@ -6,33 +6,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}SEAKE JOURNAL{% endblock %}</title>
     <link rel="alternate" type="application/rss+xml" title="SEAKE JOURNAL RSS" href="{% url 'articles_feed' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20260919-magazine">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261207-entete">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
     <header class="site-header">
-        <nav class="navbar">
+        <nav class="navbar" aria-label="Navigation principale">
             <a class="brand" href="{% url 'accueil' %}">
-                <img src="{% static 'img/logo.png' %}" alt="Logo SEAKE JOURNAL">
+                <img src="{% static 'img/logo.png' %}" alt="">
                 <span>SEAKE JOURNAL</span>
             </a>
-            <button class="menu-toggle" type="button" aria-label="Ouvrir le menu">☰</button>
+            {% with page=request.resolver_match.url_name %}
             <ul class="nav-links">
-                <li><a href="{% url 'accueil' %}">Accueil</a></li>
-                <li><a href="{% url 'aujourd_hui' %}">Aujourd'hui</a></li>
-                <li><a href="{% url 'abonnement' %}">Abonnement</a></li>
-                <li><a href="{% url 'question_du_jour' %}">Question du jour</a></li>
-                <li><a href="{% url 'articles' %}">Articles</a></li>
-                <li><a href="{% url 'boutique' %}">Boutique SEAKE</a></li>
-                <li><a href="{% url 'categories' %}">Categories</a></li>
-                <li><a href="{% url 'publicite' %}">Publicite</a></li>
-                <li><a href="{% url 'coupons' %}">Coupons</a></li>
-                <li><a href="{% url 'color_control' %}">Couleur</a></li>
-                <li><a href="{% url 'reseaux_sociaux' %}">Reseaux</a></li>
-                <li><a href="{% url 'a_propos' %}">A propos</a></li>
-                <li><a href="{% url 'impression' %}">Impression</a></li>
-                <li><a class="nav-cta" href="{% url 'contact' %}">Contact</a></li>
+                <li><a href="{% url 'accueil' %}"{% if page == 'accueil' %} aria-current="page"{% endif %}>Accueil</a></li>
+                <li><a href="{% url 'aujourd_hui' %}"{% if page == 'aujourd_hui' %} aria-current="page"{% endif %}>Aujourd’hui</a></li>
+                <li><a class="nav-shop" href="{% url 'boutique' %}"{% if page == 'boutique' %} aria-current="page"{% endif %}>Boutique SEAKE</a></li>
+                <li><a href="{% url 'articles' %}"{% if page == 'articles' %} aria-current="page"{% elif page == 'article' %} class="nav-section-active"{% endif %}>Articles</a></li>
             </ul>
+            {% endwith %}
+            <details class="nav-more" data-nav-more>
+                <summary>Plus</summary>
+                <ul>
+                    <li><a href="{% url 'abonnement' %}">S’abonner</a></li>
+                    <li><a href="{% url 'question_du_jour' %}">Question du jour</a></li>
+                    <li><a href="{% url 'categories' %}">Catégories</a></li>
+                    <li><a href="{% url 'publicite' %}">Publicité</a></li>
+                    <li><a href="{% url 'coupons' %}">Coupons</a></li>
+                    <li><a href="{% url 'color_control' %}">Couleur</a></li>
+                    <li><a href="{% url 'impression' %}">Impression</a></li>
+                    <li><a href="{% url 'reseaux_sociaux' %}">Réseaux sociaux</a></li>
+                    <li><a href="{% url 'a_propos' %}">À propos</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </details>
         </nav>
     </header>
 
@@ -55,6 +61,6 @@
         <p>&copy; {% now "Y" %} SEAKE JOURNAL. Tous droits reserves.</p>
     </footer>
 
-    <script src="{% static 'js/main.js' %}?v=20260902-studio-annonceurs"></script>
+    <script src="{% static 'js/main.js' %}?v=20261207-entete"></script>
 </body>
 </html>
