@@ -813,6 +813,9 @@ class Commentaire(models.Model):
 
     class Meta:
         ordering = ["-date_creation"]
+        INSTRUMENT = "instrument", "Instrument de mesure de la couleur"
+        FORMATION = "formation", "Formation en atelier"
+        INSTRU_FORM = "instru_form", "Instrument de mesure et formation en atelier"
 
     def __str__(self):
         return f"Commentaire de {self.nom} sur {self.article}"

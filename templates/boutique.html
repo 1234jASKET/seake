@@ -86,6 +86,11 @@
             <button class="button primary" name="action" value="devis_panier">Envoyer la demande de devis</button>
         </form>
         {% endif %}
+        <section aria-labelledby="mesure-couleur-titre">
+            <h3 id="mesure-couleur-titre">Instruments de mesure de la couleur et formation en atelier</h3>
+            <p>Nous vous aidons &agrave; choisir un instrument adapt&eacute; &agrave; votre presse et &agrave; v&eacute;rifier sa compatibilit&eacute; avec votre logiciel, comme ColorSet, Master Color ou IQC. En atelier, nous vous montrons comment mesurer un &eacute;chantillon, comparer votre tirage &agrave; la r&eacute;f&eacute;rence et interpr&eacute;ter l'&eacute;cart de couleur.</p>
+            <p><a href="{% url 'boutique' %}?produit=instru_form#devis">Demandez un devis pour l'appareil, la formation ou les deux.</a></p>
+        </section>
         <details id="devis"{% if form.errors or form.initial.produit %} open{% endif %}>
             <summary>Demande sans mod&egrave;le</summary>
             <form class="contact-form purchase-form seake-checkout" method="post" action="{% url 'boutique' %}#devis">

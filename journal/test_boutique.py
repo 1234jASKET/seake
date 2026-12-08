@@ -7,6 +7,23 @@ from .models import DemandeDevis
 
 
 class BoutiqueTests(TestCase):
+    def test_color_instrument_and_training_quote_options(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "ColorSet, Master Color ou IQC")
+        self.assertContains(response, f'href="{self.url}?produit=instru_form#devis"')
+        response = self.client.get(self.url, {"produit": "instru_form"})
+        self.assertContains(response, '<details id="devis" open>')
+        self.assertEqual(response.context["form"]["produit"].value(), "instru_form")
+
+        for produit in (DemandeDevis.Produit.INSTRUMENT, DemandeDevis.Produit.FORMATION,
+                        DemandeDevis.Produit.INSTRU_FORM):
+            with self.subTest(produit=produit):
+                self.assertRedirects(
+                    self.client.post(self.url, {**self.demande, "produit": produit}),
+                    self.url,
+                )
+                self.assertTrue(DemandeDevis.objects.filter(produit=produit).exists())
+
     def test_color_samples_from_swatch_book_to_quote(self):
         self.assertContains(
             self.client.get(reverse("color_control_swatches")),
