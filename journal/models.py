@@ -776,6 +776,9 @@ class DemandeDevis(models.Model):
         BOUGIES = "bougies", "Bougies personnalis\u00e9es"
         SACS = "sacs", "Sacs personnalis\u00e9s"
         ECHANTILLONS = "echantillons", "\u00c9chantillons et conseils couleur"
+        INSTRUMENT = "instrument", "Instrument de mesure de la couleur"
+        FORMATION = "formation", "Formation en atelier"
+        INSTRU_FORM = "instru_form", "Instrument de mesure et formation en atelier"
         SUR_MESURE = "sur_mesure", "Impression sur mesure"
 
     nom = models.CharField(max_length=120)
@@ -813,9 +816,6 @@ class Commentaire(models.Model):
 
     class Meta:
         ordering = ["-date_creation"]
-        INSTRUMENT = "instrument", "Instrument de mesure de la couleur"
-        FORMATION = "formation", "Formation en atelier"
-        INSTRU_FORM = "instru_form", "Instrument de mesure et formation en atelier"
 
     def __str__(self):
         return f"Commentaire de {self.nom} sur {self.article}"
