@@ -1,8 +1,12 @@
 import datetime
+from base64 import b64decode
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
+from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -50,6 +54,26 @@ class NBOSTests(TestCase):
         self.assertTrue(AlerteNBOS.objects.exists())
         self.assertRedirects(self.client.post(retrait), url)
         self.assertFalse(AlerteNBOS.objects.exists())
+
+    def test_photo_dans_admin_et_sur_offre_publique(self):
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        url = reverse("admin:journal_offrenbos_add")
+        self.assertContains(self.client.get(url), 'name="photo"')
+        champs = {
+            "modele": "instrument", "titre": "Offre avec photo", "coupon": "NB10",
+            "conditions": "Sur un appareil.", "expiration": timezone.localdate(),
+            "publiee": "on", "_save": "Enregistrer",
+        }
+        photo = SimpleUploadedFile("instrument.gif", b64decode(
+            "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        ))
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            self.assertEqual(self.client.post(url, {**champs, "photo": photo}).status_code, 302)
+            offre = OffreNBOS.objects.get()
+            self.assertContains(self.client.get(reverse("nbos")), f'src="{offre.photo.url}"')
+            offre.publiee = False
+            offre.save()
+            self.assertNotContains(self.client.get(reverse("nbos")), offre.photo.url)
 
     def test_prix_et_coupon(self):
         champs = {"modele": "instrument", "titre": "Promo", "conditions": "Prix par appareil.",

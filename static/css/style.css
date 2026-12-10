@@ -1203,6 +1203,13 @@ p {
     position: relative;
 }
 
+.nbos-offer-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
 .coupon-card::after {
     border: 2px dashed rgba(16, 32, 51, .24);
     border-radius: 8px;

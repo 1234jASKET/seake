@@ -21,6 +21,9 @@
     <div class="coupon-grid">
         {% for offre in offres %}
         <article class="coupon-card">
+            {% if offre.photo %}
+            <img class="nbos-offer-photo" src="{{ offre.photo.url }}" alt="{{ offre.titre }}" loading="lazy">
+            {% endif %}
             <h3>{{ offre.titre }}</h3>
             {% if offre.prix_offre is not None %}
                 <p><del>{{ offre.prix_regulier }} $ CA</del> <strong>{{ offre.prix_offre }} $ CA</strong></p>

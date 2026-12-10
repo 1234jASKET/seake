@@ -803,6 +803,11 @@ class DemandeDevis(models.Model):
 class OffreNBOS(models.Model):
     modele = models.SlugField(max_length=80)
     titre = models.CharField(max_length=140)
+    photo = models.FileField(
+        upload_to="nbos/photos/",
+        blank=True,
+        validators=[image_file_validator, validate_image_file],
+    )
     prix_regulier = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
     prix_offre = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
     coupon = models.CharField(max_length=40, blank=True)
