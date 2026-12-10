@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import nbos, views
 from .feeds import ArticlesFeed
 
 urlpatterns = [
@@ -20,6 +20,8 @@ urlpatterns = [
     path("categories/<slug:slug>/", views.categorie, name="categorie"),
     path("contact/", views.contact, name="contact"),
     path("boutique/", views.boutique, name="boutique"),
+    path("boutique/nbos/", nbos.nbos, name="nbos"),
+    path("boutique/nbos/<slug:action>/<str:token>/", nbos.nbos_action, name="nbos_action"),
     path("a-propos/", views.a_propos, name="a_propos"),
     path("impression/", views.impression, name="impression"),
     path("publicite/", views.publicite, name="publicite"),

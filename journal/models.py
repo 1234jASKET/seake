@@ -800,6 +800,36 @@ class DemandeDevis(models.Model):
         return f"{self.nom} : {self.get_produit_display()}"
 
 
+class OffreNBOS(models.Model):
+    modele = models.SlugField(max_length=80)
+    titre = models.CharField(max_length=140)
+    prix_regulier = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+    prix_offre = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+    coupon = models.CharField(max_length=40, blank=True)
+    conditions = models.CharField(max_length=250)
+    expiration = models.DateField()
+    publiee = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "offre NBOS"
+        verbose_name_plural = "offres NBOS"
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return self.titre
+
+
+class AlerteNBOS(models.Model):
+    courriel = models.EmailField()
+    modele = models.SlugField(max_length=80)
+    offres_envoyees = models.ManyToManyField(OffreNBOS, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["courriel", "modele"], name="nbos_courriel_modele"),
+        ]
+
+
 class Commentaire(models.Model):
     article = models.ForeignKey(
         Article,

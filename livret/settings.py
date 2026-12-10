@@ -196,5 +196,19 @@ STORAGES = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'media'))
 PUBLIC_SITE_URL = os.environ.get('PUBLIC_SITE_URL', 'https://site.seakejournal.com')
+NBOS_BASE_URL = os.environ.get('NBOS_BASE_URL', PUBLIC_SITE_URL)
+NBOS_MAILING_ADDRESS = os.environ.get('NBOS_MAILING_ADDRESS', '').strip()
+NBOS_SENDER_NAME = os.environ.get('NBOS_SENDER_NAME', 'Boutique SEAKE').strip()
+NBOS_ALERTS_ENABLED = os.environ.get('NBOS_ALERTS_ENABLED') == '1' and bool(
+    DEBUG or (NBOS_MAILING_ADDRESS and NBOS_SENDER_NAME)
+)
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '1') == '1'
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'nbos@seakejournal.com')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Alertes NB | Boutique SEAKE{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-heading">
+        <p class="eyebrow">Boutique SEAKE</p>
+        <h1>Alertes NB</h1>
+        <p>L'IA Nold Boss de la Boutique SEAKE</p>
+    </div>
+    {% if alertes_actives %}
+    <form class="contact-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p>Alertes de rabais par courriel de {{ expediteur }}{% if adresse_postale %}, {{ adresse_postale }}{% endif %}. D&eacute;sinscription en tout temps.</p>
+        <button class="button primary" type="submit">Recevoir les alertes par courriel</button>
+    </form>
+    {% else %}
+    <p>Les inscriptions aux alertes par courriel ne sont pas encore ouvertes.</p>
+    {% endif %}
+    <h2>Offres en cours</h2>
+    <div class="coupon-grid">
+        {% for offre in offres %}
+        <article class="coupon-card">
+            <h3>{{ offre.titre }}</h3>
+            {% if offre.prix_offre is not None %}
+                <p><del>{{ offre.prix_regulier }} $ CA</del> <strong>{{ offre.prix_offre }} $ CA</strong></p>
+            {% endif %}
+            {% if offre.coupon %}<p>Code : <strong>{{ offre.coupon }}</strong></p>{% endif %}
+            <p>{{ offre.conditions }}</p>
+            <p>Valide jusqu'au {{ offre.expiration|date:"j F Y" }} inclusivement.</p>
+        </article>
+        {% empty %}
+        <p>Aucune offre en cours.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

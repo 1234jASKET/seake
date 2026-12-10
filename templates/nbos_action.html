@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Alertes NB | Boutique SEAKE{% endblock %}
+{% block content %}
+<section class="section">
+    <h1>Alertes NB</h1>
+    {% if invalide %}
+    <p>Ce lien est invalide ou a expir&eacute;.</p>
+    {% else %}
+    <form method="post">
+        {% csrf_token %}
+        <button class="button primary" type="submit">
+            {% if confirmation %}Confirmer mon alerte{% else %}D&eacute;sactiver mon alerte{% endif %}
+        </button>
+    </form>
+    {% endif %}
+    <p><a href="{% url 'nbos' %}">Retour aux offres</a></p>
+</section>
+{% endblock %}

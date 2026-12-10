@@ -18,11 +18,20 @@ from .models import (
     InfoDuJour,
     LectureCouleur,
     NumeroMagazine,
+    OffreNBOS,
     PhotoArticle,
     QuestionDuJour,
     ReponseQuestionDuJour,
     ReponseSondageElection,
 )
+from .nbos import OffreForm
+
+
+@admin.register(OffreNBOS)
+class OffreNBOSAdmin(admin.ModelAdmin):
+    form = OffreForm
+    list_display = ("titre", "modele", "expiration", "publiee")
+    list_filter = ("publiee",)
 
 
 @admin.register(DemandeDevis)
