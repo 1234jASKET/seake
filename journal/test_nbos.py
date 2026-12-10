@@ -19,7 +19,7 @@ class NBOSTests(TestCase):
         url = reverse("nbos")
         self.assertContains(self.client.get(reverse("boutique")), url)
         self.assertContains(self.client.get(url), "<h1>Alertes NB</h1>")
-        self.assertContains(self.client.get(url), "L'IA Nold Boss de la Boutique SEAKE")
+        self.assertContains(self.client.get(url), "<p>L&rsquo;IA NBOS</p>", html=True)
         self.assertRedirects(self.client.post(url, {
             "courriel": "Test@example.com", "modele": "instrument",
         }), url)
